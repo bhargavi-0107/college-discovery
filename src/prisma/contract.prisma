@@ -1,0 +1,98 @@
+// use prisma-next
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+
+  sessions     Session[]
+  favorites    Favorite[]
+
+  createdAt    TimestamptzString @default(now())
+  updatedAt    temporal.updatedAtString()
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  expiresAt String
+
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+
+  createdAt TimestamptzString @default(now())
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  collegeId Int
+
+  user      User     @relation(fields: [userId], references: [id])
+  college   College  @relation(fields: [collegeId], references: [id])
+
+  createdAt TimestamptzString @default(now())
+}
+
+model College {
+  id              Int         @id @default(autoincrement())
+  name            String      @unique
+  location        String
+  state           String
+  fees            Float
+  rating          Float
+  description     String?
+  nirfRank        Int?
+  averagePackage  Float?
+  highestPackage  Float?
+
+  entranceExam     String?
+  eligibility      String?
+  admissionProcess String?
+  applicationMode  String?
+
+  courses         Course[]
+  placements      Placement[]
+  reviews         Review[]
+  favorites       Favorite[]
+
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  name        String
+  duration    String
+  degree      String
+  fees        Float?
+
+  college     College  @relation(fields: [collegeId], references: [id])
+  collegeId   Int
+
+  createdAt   TimestamptzString @default(now())
+}
+
+model Placement {
+  id              Int      @id @default(autoincrement())
+  year            Int
+  averagePackage  Float
+  highestPackage  Float
+  placementRate   Float?
+
+  college         College  @relation(fields: [collegeId], references: [id])
+  collegeId       Int
+}
+
+model Review {
+  id          Int      @id @default(autoincrement())
+  rating      Float
+  comment     String
+  authorName  String?
+
+  college     College  @relation(fields: [collegeId], references: [id])
+  collegeId   Int
+
+  createdAt   TimestamptzString @default(now())
+}
